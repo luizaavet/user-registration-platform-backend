@@ -1,0 +1,41 @@
+services:
+  registration-platform-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: always  
+    depends_on:
+      - postgres
+    env_file:
+      - .env.${NODE_ENV}  
+    ports:
+      - "${APP_PORT}:3000"
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
+    networks:
+      - myapp-network  
+
+  postgres:
+    image: postgres:latest
+    restart: always
+    ports:
+      - "5434:5432"
+    env_file:
+      - .env.${NODE_ENV}
+    volumes:
+      - db_data:/var/lib/postgresql
+    networks:
+      - myapp-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+networks:
+  myapp-network:
+    driver: bridge
+
+volumes:
+  db_data:
