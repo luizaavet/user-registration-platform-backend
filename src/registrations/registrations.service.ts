@@ -66,7 +66,8 @@ export class RegistrationsService {
           registerUserInput.newsletter_subscription ?? [],
       };
 
-      await this.registrationRepo.save(newRegistration);
+      const savedData = await this.registrationRepo.save(newRegistration);
+      this.logger.log('Languages DB → ' + JSON.stringify(savedData));
 
       return {
         newRegistration,
@@ -85,15 +86,17 @@ export class RegistrationsService {
   }
 
   async getRegistrationByUserId(userId: string) {
-    const user = await this.registrationRepo.findOne({
+    const registration = await this.registrationRepo.findOne({
       where: { id: userId },
     });
 
-    if (!user) {
+    console.log('registrationregistration', registration);
+
+    if (!registration) {
       this.logger.warn(`User with ID ${userId} not found`);
       throw new NotFoundException(`User with ID ${userId} not found`);
     }
 
-    return user;
+    return registration;
   }
 }

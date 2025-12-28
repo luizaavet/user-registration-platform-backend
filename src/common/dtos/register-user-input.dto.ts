@@ -13,6 +13,7 @@ import {
   IsUrl,
   ArrayMinSize,
   ValidateIf,
+  ValidateNested,
 } from 'class-validator';
 import {
   EducationLevel,
@@ -20,8 +21,19 @@ import {
   NewsletterSubscription,
   PreferredCompanySize,
 } from '../enums/enums';
-import type { Language, EmploymentPeriod } from '../interfaces/interfaces';
+import type { EmploymentPeriod } from '../interfaces/interfaces';
 import { IsImageDataUrlOrHttpsUrl } from '../custom-validation/avatar-validation';
+import { Type } from 'class-transformer';
+
+class LanguageDto {
+  @ApiProperty({ example: 'English' })
+  @IsString()
+  language: string;
+
+  @ApiProperty({ example: 'fluent' })
+  @IsString()
+  proficiency: 'basic' | 'intermediate' | 'fluent' | 'native';
+}
 
 export class RegisterUserInputDto {
   @ApiProperty({ example: 'John', description: 'First name' })
@@ -41,7 +53,7 @@ export class RegisterUserInputDto {
   @IsEmail({}, { message: 'Invalid email format' })
   email: string;
 
-  @ApiProperty({ example: '+1-555-123-4567', description: 'Phone number' })
+  @ApiProperty({ example: '+37498000000', description: 'Phone number' })
   @IsString()
   phone_number: string;
 
@@ -148,14 +160,10 @@ export class RegisterUserInputDto {
   @IsNotEmpty({ message: 'Time zone is required' })
   time_zone: string;
 
-  @ApiProperty({
-    example: [{ language: 'English', level: 'Fluent' }],
-    description: 'Languages',
-    nullable: true,
-    type: [Object],
-  })
-  @IsOptional()
-  languages?: Language[];
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => LanguageDto)
+  languages: LanguageDto[];
 
   @ApiProperty({
     enum: NewsletterSubscription,
