@@ -68,7 +68,11 @@ export class RegistrationsService {
 
       await this.registrationRepo.save(newRegistration);
 
-      return newRegistration;
+      return {
+        newRegistration,
+        statusCode: 201,
+        message: 'User registered successfully',
+      };
     } catch (error) {
       this.logger.error('Registration failed', error.stack);
 

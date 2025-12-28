@@ -59,8 +59,8 @@ export class Registration {
     description: 'Profile avatar URL',
     nullable: true,
   })
-  @Column({ type: 'varchar', nullable: true })
-  profile_avatar: string;
+  @Column({ type: 'text', nullable: true })
+  profile_avatar: string | null;
 
   @ApiProperty({
     example: 'Software engineer with 2 years experience',

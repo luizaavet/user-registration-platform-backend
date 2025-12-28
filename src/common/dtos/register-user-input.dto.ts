@@ -12,6 +12,7 @@ import {
   MaxLength,
   IsUrl,
   ArrayMinSize,
+  ValidateIf,
 } from 'class-validator';
 import {
   EducationLevel,
@@ -20,6 +21,7 @@ import {
   PreferredCompanySize,
 } from '../enums/enums';
 import type { Language, EmploymentPeriod } from '../interfaces/interfaces';
+import { IsImageDataUrlOrHttpsUrl } from '../custom-validation/avatar-validation';
 
 export class RegisterUserInputDto {
   @ApiProperty({ example: 'John', description: 'First name' })
@@ -51,14 +53,13 @@ export class RegisterUserInputDto {
   @IsEnum(Gender, { message: 'Please select a gender' })
   gender: Gender;
 
-  @ApiProperty({
-    example: 'https://example.com/avatar.jpg',
-    description: 'Profile avatar',
-    nullable: true,
-  })
   @IsOptional()
-  @IsUrl({}, { message: 'Invalid URL format' })
-  profile_avatar?: string;
+  @ValidateIf((o) => o.profile_avatar !== null)
+  @IsString()
+  @IsImageDataUrlOrHttpsUrl({
+    message: 'Avatar must be a base64 image or HTTPS URL',
+  })
+  profile_avatar?: string | null;
 
   @ApiProperty({
     example: 'Software engineer',
