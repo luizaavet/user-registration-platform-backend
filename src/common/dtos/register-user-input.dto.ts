@@ -10,7 +10,6 @@ import {
   IsString,
   Length,
   MaxLength,
-  IsUrl,
   ArrayMinSize,
   ValidateIf,
   ValidateNested,
@@ -131,7 +130,7 @@ export class RegisterUserInputDto {
     nullable: true,
   })
   @IsOptional()
-  @IsUrl({}, { message: 'Please enter a valid LinkedIn profile URL' })
+  // @IsUrl({}, { message: 'Please enter a valid LinkedIn profile URL' })
   linked_in_URL?: string;
 
   @ApiProperty({
